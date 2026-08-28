@@ -1,4 +1,3 @@
-# Neural-Network-From-Scratch
 # Neural Network From Scratch
 
 A feedforward neural network (multilayer perceptron) implemented entirely
@@ -33,6 +32,29 @@ demo_digits.py        10-class digit classification + confusion matrix
 gradient_check.py     numerical gradient check to verify backprop
 outputs/              generated plots land here
 ```
+
+## Design notes (the things worth explaining in an interview)
+
+- **Every layer implements `forward(x)` and `backward(grad_output)`.**
+  This uniform interface is what lets `Sequential` chain arbitrary layers
+  and backprop through all of them with two simple loops — it's a small,
+  from-scratch version of how real autodiff frameworks structure a
+  computation graph.
+- **Softmax+CrossEntropy and Sigmoid+BCE are fused**, not built by
+  stacking a `Softmax` layer + a separate loss. Two reasons: numerical
+  stability (avoids computing `exp`/`log` separately, which over/underflows
+  on extreme logits), and the combined gradient collapses to
+  `probs - one_hot_labels` — one line, instead of chaining two Jacobians.
+- **He init before ReLU, Xavier init before sigmoid/tanh** — the initial
+  weight variance is chosen so activations (and gradients) neither
+  explode nor vanish as they pass through layers.
+- **Adam is implemented with bias correction** for the first few steps
+  (the moment estimates start at zero and are biased toward it early on).
+- **`gradient_check.py` verifies backprop numerically**: it compares the
+  analytic gradient from `backward()` against a finite-difference
+  approximation for every single parameter. Max relative error comes out
+  around `1e-9`, which is the actual proof the calculus was implemented
+  correctly — not just "loss went down."
 
 ## Results
 
